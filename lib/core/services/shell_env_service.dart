@@ -52,7 +52,7 @@ class ShellEnvService {
       'PATH': await loginPath(),
       'TERM': 'xterm-256color',
       'CLAUDE_CODE_NO_FLICKER': '1',
-      if (configDir != null) 'CLAUDE_CONFIG_DIR': configDir,
+      'CLAUDE_CONFIG_DIR': ?configDir,
     };
   }
 }

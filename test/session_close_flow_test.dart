@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +13,7 @@ import 'package:clio/features/sessions/domain/entities/session.dart';
 import 'package:clio/features/sessions/presentation/providers/sessions_notifier.dart';
 import 'package:clio/features/sessions/presentation/providers/terminal_controller.dart';
 import 'package:clio/features/sessions/presentation/widgets/session_tab_bar.dart';
-import 'package:clio/l10n/app_localizations.dart';
+import 'package:clio/l10n/app_localizations.dart' show AppLocalizations;
 
 /// Widget tests run under fake async, where real `dart:io` futures never
 /// complete — so the tab bar reads canned history instead of `~/.claude`.
@@ -55,7 +57,7 @@ Widget _host(ProviderContainer container, Widget child) =>
       container: container,
       child: MaterialApp(
         theme: AppTheme.dark,
-        localizationsDelegates: const [
+        localizationsDelegates: [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
