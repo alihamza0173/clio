@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.3] - 2026-12-11
+
+### Added
+- **Multiple Claude accounts, switchable from the sidebar.** clio could only ever run `claude` under the single login in `~/.claude`, so using a second account meant logging out and back in by hand. An account switcher now sits at the bottom of the projects rail: it lists every account with a check on the active one, and offers "Add account…" and (for the active, non-default account) "Remove account". Each account is just a Claude config directory — sessions launch with `CLAUDE_CONFIG_DIR` pointing at it, which keeps its login, settings and chat history fully separate from the others. Adding an account takes a name and creates `~/.claude-<name>` (suffixed `-2`, `-3`… on collision), or adopts an existing folder you pick, such as one set up by hand earlier; the first session under a new account shows Claude's own login screen, so there is no separate sign-in flow to build. A built-in "Default account" always exists and keeps using `~/.claude`, so nothing changes until a second account is added. New `features/accounts` (entity, model, local datasource, repository, `accountsProvider` / `activeAccountIdProvider` / `activeAccountProvider`), persisted as `clio.accounts` and `clio.active_account`.
+- **Sessions are pinned to the account they were created under.** `Session` gains an optional `accountId` (backward-compatible JSON; absent means the default account). Claude stores a chat's transcript inside the config directory, so `--resume <id>` only finds it under the same account that started it; pinning keeps restores working after the active account changes. Switching accounts therefore affects *new* sessions only — a running `claude` process cannot change identity — and the "Restore previous chat" and "Add project" pickers now read history from the active account's directory.
+
+### Changed
+- `ClaudeSessionService.readSessionByPid`, `readTitle`, `hasResumableTranscript`, `discoverProjects` and `discoverChats` take an optional `configDir` instead of assuming `~/.claude`; `TerminalController` and `SessionsNotifier`'s title sync resolve it per session. `ShellEnvService.buildEnvironment` accepts `configDir` and sets `CLAUDE_CONFIG_DIR` only when given, so default-account launches are unchanged.
+- Removing an account forgets it in clio and falls the active account back to default, but leaves its config directory on disk. Sessions that were pinned to it resolve to the default directory afterwards, so they start fresh rather than resuming.
+
 ## [0.3.2] - 2026-09-13
 
 ### Fixed
