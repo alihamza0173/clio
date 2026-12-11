@@ -7,6 +7,7 @@ abstract interface class SessionRepository {
     String? title,
     String? resumeId,
     bool claudeStarted = false,
+    String? accountId,
   });
   Future<void> markStarted({
     required String projectId,

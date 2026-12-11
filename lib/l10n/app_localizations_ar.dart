@@ -151,4 +151,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get remove => 'إزالة';
+
+  @override
+  String get defaultAccount => 'الحساب الافتراضي';
+
+  @override
+  String get accountLabel => 'الحساب';
+
+  @override
+  String get addAccount => 'إضافة حساب…';
+
+  @override
+  String get addAccountSubtitle =>
+      'سجّل الدخول بحساب كلود آخر. تبقى محادثاته وتسجيل دخوله منفصلة.';
+
+  @override
+  String get accountNameHint => 'اسم الحساب (مثل: العمل)';
+
+  @override
+  String get chooseFolder => 'اختر مجلداً موجوداً…';
+
+  @override
+  String get add => 'إضافة';
+
+  @override
+  String get removeAccount => 'إزالة الحساب';
+
+  @override
+  String removeAccountConfirm(String name) {
+    return 'إزالة \"$name\" من كليو؟ ستُعاد جلساته دون سجل المحادثات. يبقى مجلد تسجيل الدخول على القرص.';
+  }
+
+  @override
+  String get accountSwitchHint => 'تستخدم الجلسات الجديدة هذا الحساب';
 }

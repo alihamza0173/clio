@@ -19,16 +19,21 @@ class _FakeClaudeSessionService extends ClaudeSessionService {
   const _FakeClaudeSessionService();
 
   @override
-  Future<List<ClaudeProjectSummary>> discoverProjects() async => const [];
+  Future<List<ClaudeProjectSummary>> discoverProjects({
+    String? configDir,
+  }) async => const [];
 
   @override
-  Future<List<ClaudeChatSummary>> discoverChats(String projectPath) async =>
-      const [];
+  Future<List<ClaudeChatSummary>> discoverChats(
+    String projectPath, {
+    String? configDir,
+  }) async => const [];
 
   @override
   Future<String?> readTitle({
     required String projectPath,
     required String sessionId,
+    String? configDir,
   }) async => null;
 }
 

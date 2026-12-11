@@ -77,7 +77,7 @@ final class ClaudeChatSuggestionsProvider
 }
 
 String _$claudeChatSuggestionsHash() =>
-    r'b331492f570ea73d6c427fcad78f08e1d02e803d';
+    r'454feb452af72fb767ab65b7cf8c5053488c9089';
 
 /// Past claude conversations for a project that aren't already open as tabs.
 /// Two ptys resuming one transcript would fight over the same file, so anything

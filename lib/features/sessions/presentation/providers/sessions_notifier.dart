@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/services/claude_session_service.dart';
+import '../../../accounts/presentation/providers/accounts_notifier.dart';
 import '../../data/datasources/session_local_datasource.dart';
 import '../../data/repositories/session_repository_impl.dart';
 import '../../domain/entities/session.dart';
@@ -51,11 +52,16 @@ class SessionsNotifier extends _$SessionsNotifier {
     if (projectPath == null) return sessions;
 
     final service = ref.read(claudeSessionServiceProvider);
+    final accounts = await ref.read(accountsProvider.future);
     final path = projectPath;
     final titles = await Future.wait([
       for (final s in sessions)
         s.claudeStarted
-            ? service.readTitle(projectPath: path, sessionId: s.resumeId)
+            ? service.readTitle(
+                projectPath: path,
+                sessionId: s.resumeId,
+                configDir: configDirFor(accounts, s.accountId),
+              )
             : Future<String?>.value(),
     ]);
 
@@ -97,6 +103,7 @@ class SessionsNotifier extends _$SessionsNotifier {
       title: title,
       resumeId: resumeId,
       claudeStarted: claudeStarted,
+      accountId: ref.read(activeAccountIdProvider),
     );
     ref.invalidateSelf();
     await future;

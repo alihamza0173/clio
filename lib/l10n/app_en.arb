@@ -61,5 +61,18 @@
   "removeSession": "Close session",
   "sessionStarting": "Starting Claude…",
   "cancel": "Cancel",
-  "remove": "Remove"
+  "remove": "Remove",
+  "defaultAccount": "Default account",
+  "accountLabel": "Account",
+  "addAccount": "Add account…",
+  "addAccountSubtitle": "Sign in to another Claude account. Its chats and login are kept separate.",
+  "accountNameHint": "Account name (e.g. Work)",
+  "chooseFolder": "Choose existing folder…",
+  "add": "Add",
+  "removeAccount": "Remove account",
+  "removeAccountConfirm": "Remove \"{name}\" from clio? Its sessions will restart without their chat history. The login folder is left on disk.",
+  "@removeAccountConfirm": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "accountSwitchHint": "New sessions use this account"
 }

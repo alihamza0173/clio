@@ -24,8 +24,9 @@ class NewSessionButton extends ConsumerWidget {
   }
 
   Future<void> _create(WidgetRef ref) async {
-    final session =
-        await ref.read(sessionsProvider(projectId).notifier).create();
+    final session = await ref
+        .read(sessionsProvider(projectId).notifier)
+        .create();
     ref.read(activeSessionIdProvider(projectId).notifier).select(session.id);
   }
 }

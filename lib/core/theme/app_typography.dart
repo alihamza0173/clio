@@ -21,8 +21,5 @@ abstract final class AppTypography {
     color: AppColors.textSecondary,
   );
 
-  static const TextStyle tab = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 12,
-  );
+  static const TextStyle tab = TextStyle(fontFamily: fontFamily, fontSize: 12);
 }

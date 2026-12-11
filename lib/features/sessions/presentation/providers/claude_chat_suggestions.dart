@@ -2,6 +2,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/services/claude_session_service.dart';
+import '../../../accounts/domain/entities/account.dart';
+import '../../../accounts/presentation/providers/accounts_notifier.dart';
 import '../../../projects/presentation/providers/projects_notifier.dart';
 import 'sessions_notifier.dart';
 
@@ -25,11 +27,17 @@ Future<List<ClaudeChatSummary>> claudeChatSuggestions(
   if (projectPath == null || projectPath.isEmpty) return const [];
 
   final sessions = await ref.watch(sessionsProvider(projectId).future);
-  final taken = {for (final session in sessions) session.resumeId};
+  final accountId = ref.watch(activeAccountIdProvider);
+  final taken = {
+    for (final session in sessions)
+      if ((session.accountId ?? Account.defaultId) == accountId)
+        session.resumeId,
+  };
 
+  final account = ref.watch(activeAccountProvider);
   final chats = await ref
       .read(claudeSessionServiceProvider)
-      .discoverChats(projectPath);
+      .discoverChats(projectPath, configDir: account?.configDir);
 
   return [
     for (final chat in chats)

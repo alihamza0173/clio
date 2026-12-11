@@ -53,4 +53,4 @@ final class ClaudeProjectSuggestionsProvider
 }
 
 String _$claudeProjectSuggestionsHash() =>
-    r'fa65da3485021853885b6b9bfd44084e6daa71b6';
+    r'0d63745437f0bc3d6756471c7750a9ff4c5bba26';

@@ -97,7 +97,7 @@ final class SessionsNotifierProvider
   }
 }
 
-String _$sessionsNotifierHash() => r'9a95e2b83ace18bf3df1b77fa6bb7f3067c1c117';
+String _$sessionsNotifierHash() => r'07982a71597b54586bddc518f28777cea02e56b9';
 
 final class SessionsNotifierFamily extends $Family
     with

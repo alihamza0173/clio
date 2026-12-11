@@ -5,6 +5,7 @@ import 'package:clio/l10n/app_localizations.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../accounts/presentation/widgets/account_switcher.dart';
 import '../../../sessions/presentation/screens/project_sessions_screen.dart';
 import '../../domain/entities/project.dart';
 import '../providers/claude_project_suggestions.dart';
@@ -77,6 +78,8 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                   ],
                   selectedId: selectedId,
                 ),
+                const Divider(height: 0.5),
+                const AccountSwitcher(),
                 const Divider(height: 0.5),
                 TextButton.icon(
                   onPressed: _pickAndAdd,

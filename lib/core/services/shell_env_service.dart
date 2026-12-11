@@ -43,12 +43,16 @@ class ShellEnvService {
     return name;
   }
 
-  Future<Map<String, String>> buildEnvironment() async {
+  String homeDirectory() =>
+      Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? '';
+
+  Future<Map<String, String>> buildEnvironment({String? configDir}) async {
     return {
       ...Platform.environment,
       'PATH': await loginPath(),
       'TERM': 'xterm-256color',
       'CLAUDE_CODE_NO_FLICKER': '1',
+      if (configDir != null) 'CLAUDE_CONFIG_DIR': configDir,
     };
   }
 }

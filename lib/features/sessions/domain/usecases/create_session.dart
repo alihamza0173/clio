@@ -11,10 +11,12 @@ class CreateSession {
     String? title,
     String? resumeId,
     bool claudeStarted = false,
+    String? accountId,
   }) => _repository.createSession(
     projectId: projectId,
     title: title,
     resumeId: resumeId,
     claudeStarted: claudeStarted,
+    accountId: accountId,
   );
 }

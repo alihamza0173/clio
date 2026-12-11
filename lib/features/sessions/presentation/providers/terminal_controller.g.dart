@@ -92,7 +92,7 @@ final class TerminalControllerProvider
 }
 
 String _$terminalControllerHash() =>
-    r'cd590ab6c488e3854d8cfcd63ca0f709bdd0a552';
+    r'16c570847f825c44eb5865bbcf4fabc51e054196';
 
 /// Owns the [PtyHandle] + [TerminalBridge] lifecycle for a single session.
 ///

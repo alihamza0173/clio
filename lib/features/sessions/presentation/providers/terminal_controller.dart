@@ -8,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/providers/core_providers.dart';
 import '../../../../core/services/pty_service.dart';
+import '../../../accounts/presentation/providers/accounts_notifier.dart';
 import '../../../projects/domain/entities/project.dart';
 import '../../../projects/presentation/providers/projects_notifier.dart';
 import '../../domain/entities/session.dart';
@@ -95,6 +96,7 @@ class TerminalController extends _$TerminalController {
   StreamSubscription<Uint8List>? _outputSub;
   String? _projectPath;
   String? _resumeId;
+  String? _configDir;
   String? _currentTitle;
   SessionStatusNotifier? _status;
   Directory? _hookSettingsDir;
@@ -113,6 +115,7 @@ class TerminalController extends _$TerminalController {
     _outputSub = null;
     _projectPath = null;
     _resumeId = null;
+    _configDir = null;
     _currentTitle = null;
     _status = null;
     _hookSettingsDir = null;
@@ -171,6 +174,10 @@ class TerminalController extends _$TerminalController {
         return;
       }
 
+      final configDir = configDirFor(
+        await ref.read(accountsProvider.future),
+        session.accountId,
+      );
       final resumable =
           session.claudeStarted &&
           await ref
@@ -178,6 +185,7 @@ class TerminalController extends _$TerminalController {
               .hasResumableTranscript(
                 projectPath: project.path,
                 sessionId: session.resumeId,
+                configDir: configDir,
               );
       String? settingsArg;
       try {
@@ -198,9 +206,10 @@ class TerminalController extends _$TerminalController {
       final executable = await shellEnv.resolveExecutable(
         AppConstants.claudeExecutable,
       );
-      final environment = await shellEnv.buildEnvironment();
+      final environment = await shellEnv.buildEnvironment(configDir: configDir);
 
       _projectPath = project.path;
+      _configDir = configDir;
       _resumeId = session.resumeId;
       _currentTitle = session.title;
 
@@ -257,7 +266,10 @@ class TerminalController extends _$TerminalController {
     _reconciling = true;
     final service = ref.read(claudeSessionServiceProvider);
     try {
-      final info = await service.readSessionByPid(pty.pid);
+      final info = await service.readSessionByPid(
+        pty.pid,
+        configDir: _configDir,
+      );
       if (_disposed || info == null) return;
 
       final found = info.sessionId;
@@ -274,6 +286,7 @@ class TerminalController extends _$TerminalController {
         title = await service.readTitle(
           projectPath: projectPath,
           sessionId: _resumeId ?? sessionId,
+          configDir: _configDir,
         );
         if (_disposed) return;
       }

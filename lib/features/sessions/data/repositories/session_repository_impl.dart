@@ -20,6 +20,7 @@ class SessionRepositoryImpl implements SessionRepository {
     String? title,
     String? resumeId,
     bool claudeStarted = false,
+    String? accountId,
   }) async {
     final sessions = await _local.readSessions(projectId);
     final session = SessionModel(
@@ -29,6 +30,7 @@ class SessionRepositoryImpl implements SessionRepository {
       claudeStarted: claudeStarted,
       createdAt: DateTime.now(),
       resumeId: resumeId,
+      accountId: accountId,
     );
     sessions.add(session);
     await _local.writeSessions(projectId, sessions);

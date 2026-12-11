@@ -34,5 +34,15 @@
   "removeSession": "إغلاق الجلسة",
   "sessionStarting": "جارٍ تشغيل كلود…",
   "cancel": "إلغاء",
-  "remove": "إزالة"
+  "remove": "إزالة",
+  "defaultAccount": "الحساب الافتراضي",
+  "accountLabel": "الحساب",
+  "addAccount": "إضافة حساب…",
+  "addAccountSubtitle": "سجّل الدخول بحساب كلود آخر. تبقى محادثاته وتسجيل دخوله منفصلة.",
+  "accountNameHint": "اسم الحساب (مثل: العمل)",
+  "chooseFolder": "اختر مجلداً موجوداً…",
+  "add": "إضافة",
+  "removeAccount": "إزالة الحساب",
+  "removeAccountConfirm": "إزالة \"{name}\" من كليو؟ ستُعاد جلساته دون سجل المحادثات. يبقى مجلد تسجيل الدخول على القرص.",
+  "accountSwitchHint": "تستخدم الجلسات الجديدة هذا الحساب"
 }

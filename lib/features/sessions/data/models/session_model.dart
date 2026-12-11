@@ -8,6 +8,7 @@ class SessionModel extends Session {
     required super.claudeStarted,
     required super.createdAt,
     super.resumeId,
+    super.accountId,
   });
 
   factory SessionModel.fromEntity(Session session) => SessionModel(
@@ -17,6 +18,7 @@ class SessionModel extends Session {
     claudeStarted: session.claudeStarted,
     createdAt: session.createdAt,
     resumeId: session.resumeId,
+    accountId: session.accountId,
   );
 
   factory SessionModel.fromJson(Map<String, dynamic> json) => SessionModel(
@@ -26,6 +28,7 @@ class SessionModel extends Session {
     claudeStarted: json['claudeStarted'] as bool? ?? false,
     createdAt: DateTime.parse(json['createdAt'] as String),
     resumeId: json['resumeId'] as String? ?? json['id'] as String,
+    accountId: json['accountId'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -35,5 +38,6 @@ class SessionModel extends Session {
     'claudeStarted': claudeStarted,
     'createdAt': createdAt.toIso8601String(),
     'resumeId': resumeId,
+    'accountId': accountId,
   };
 }

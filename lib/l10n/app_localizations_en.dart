@@ -145,4 +145,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get remove => 'Remove';
+
+  @override
+  String get defaultAccount => 'Default account';
+
+  @override
+  String get accountLabel => 'Account';
+
+  @override
+  String get addAccount => 'Add account…';
+
+  @override
+  String get addAccountSubtitle =>
+      'Sign in to another Claude account. Its chats and login are kept separate.';
+
+  @override
+  String get accountNameHint => 'Account name (e.g. Work)';
+
+  @override
+  String get chooseFolder => 'Choose existing folder…';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get removeAccount => 'Remove account';
+
+  @override
+  String removeAccountConfirm(String name) {
+    return 'Remove \"$name\" from clio? Its sessions will restart without their chat history. The login folder is left on disk.';
+  }
+
+  @override
+  String get accountSwitchHint => 'New sessions use this account';
 }

@@ -58,16 +58,21 @@ class _FakeClaudeSessionService extends ClaudeSessionService {
   ];
 
   @override
-  Future<List<ClaudeProjectSummary>> discoverProjects() async => projects;
+  Future<List<ClaudeProjectSummary>> discoverProjects({
+    String? configDir,
+  }) async => projects;
 
   @override
-  Future<List<ClaudeChatSummary>> discoverChats(String projectPath) async =>
-      chats;
+  Future<List<ClaudeChatSummary>> discoverChats(
+    String projectPath, {
+    String? configDir,
+  }) async => chats;
 
   @override
   Future<String?> readTitle({
     required String projectPath,
     required String sessionId,
+    String? configDir,
   }) async => null;
 }
 
@@ -249,11 +254,9 @@ void main() {
       final remaining = await container.read(
         claudeChatSuggestionsProvider(project.id).future,
       );
-      expect(
-        remaining.map((c) => c.id),
-        ['chat-two'],
-        reason: 'a restored chat must not stay in the picker',
-      );
+      expect(remaining.map((c) => c.id), [
+        'chat-two',
+      ], reason: 'a restored chat must not stay in the picker');
     },
   );
 

@@ -56,11 +56,13 @@ class ClaudeSessionService {
   /// process. Its `sessionId`/`name` reflect the *current* conversation — they
   /// update when the user `/resume`s a different chat inside the running TUI —
   /// so this is the authoritative, pid-attributable source of truth.
-  Future<ClaudeSessionInfo?> readSessionByPid(int pid) async {
-    final home =
-        Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
-    if (home == null || home.isEmpty) return null;
-    final file = File('$home/.claude/sessions/$pid.json');
+  Future<ClaudeSessionInfo?> readSessionByPid(
+    int pid, {
+    String? configDir,
+  }) async {
+    final root = _configRoot(configDir);
+    if (root == null) return null;
+    final file = File('${root.path}/sessions/$pid.json');
     try {
       if (!await file.exists()) return null;
       final decoded =
@@ -79,8 +81,9 @@ class ClaudeSessionService {
   Future<String?> readTitle({
     required String projectPath,
     required String sessionId,
+    String? configDir,
   }) async {
-    final file = await _locateTranscript(projectPath, sessionId);
+    final file = await _locateTranscript(projectPath, sessionId, configDir);
     if (file == null) return null;
     try {
       String? title;
@@ -104,8 +107,9 @@ class ClaudeSessionService {
   Future<bool> hasResumableTranscript({
     required String projectPath,
     required String sessionId,
+    String? configDir,
   }) async {
-    final file = await _locateTranscript(projectPath, sessionId);
+    final file = await _locateTranscript(projectPath, sessionId, configDir);
     if (file == null) return false;
     return _hasRealContent(file);
   }
@@ -114,8 +118,10 @@ class ClaudeSessionService {
   /// names under `~/.claude/projects` are lossy (`_encode` maps both `/` and
   /// `.` to `-`), so the real path is recovered from the `cwd` recorded inside
   /// a transcript instead of decoded from the name.
-  Future<List<ClaudeProjectSummary>> discoverProjects() async {
-    final root = _projectsRoot();
+  Future<List<ClaudeProjectSummary>> discoverProjects({
+    String? configDir,
+  }) async {
+    final root = _projectsRoot(configDir);
     if (root == null || !await root.exists()) return const [];
 
     final dirs = <Directory>[];
@@ -137,8 +143,11 @@ class ClaudeSessionService {
 
   /// Resumable conversations recorded for [projectPath], newest first.
   /// Transcripts without a real exchange are skipped — `--resume` fails on them.
-  Future<List<ClaudeChatSummary>> discoverChats(String projectPath) async {
-    final dir = await _locateProjectDir(projectPath);
+  Future<List<ClaudeChatSummary>> discoverChats(
+    String projectPath, {
+    String? configDir,
+  }) async {
+    final dir = await _locateProjectDir(projectPath, configDir);
     if (dir == null) return const [];
 
     final transcripts = await _transcripts(dir);
@@ -300,8 +309,11 @@ class ClaudeSessionService {
     return transcripts;
   }
 
-  Future<Directory?> _locateProjectDir(String projectPath) async {
-    final root = _projectsRoot();
+  Future<Directory?> _locateProjectDir(
+    String projectPath,
+    String? configDir,
+  ) async {
+    final root = _projectsRoot(configDir);
     if (root == null) return null;
 
     final candidate = Directory('${root.path}/${_encode(projectPath)}');
@@ -363,8 +375,12 @@ class ClaudeSessionService {
     return false;
   }
 
-  Future<File?> _locateTranscript(String projectPath, String sessionId) async {
-    final root = _projectsRoot();
+  Future<File?> _locateTranscript(
+    String projectPath,
+    String sessionId,
+    String? configDir,
+  ) async {
+    final root = _projectsRoot(configDir);
     if (root == null) return null;
 
     final candidate = File(
@@ -382,11 +398,17 @@ class ClaudeSessionService {
     return null;
   }
 
-  Directory? _projectsRoot() {
+  Directory? _configRoot(String? configDir) {
+    if (configDir != null && configDir.isNotEmpty) return Directory(configDir);
     final home =
         Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'];
     if (home == null || home.isEmpty) return null;
-    return Directory('$home/.claude/projects');
+    return Directory('$home/.claude');
+  }
+
+  Directory? _projectsRoot(String? configDir) {
+    final root = _configRoot(configDir);
+    return root == null ? null : Directory('${root.path}/projects');
   }
 
   String _encode(String projectPath) =>

@@ -6,6 +6,7 @@ class Session {
     required this.claudeStarted,
     required this.createdAt,
     String? resumeId,
+    this.accountId,
   }) : resumeId = resumeId ?? id;
 
   /// Stable internal key; passed to `claude --session-id` on first launch.
@@ -22,6 +23,10 @@ class Session {
   final bool claudeStarted;
   final DateTime createdAt;
 
+  /// Account whose config dir owns this session's transcript; null means the
+  /// default account.
+  final String? accountId;
+
   Session copyWith({String? title, bool? claudeStarted, String? resumeId}) =>
       Session(
         id: id,
@@ -30,6 +35,7 @@ class Session {
         claudeStarted: claudeStarted ?? this.claudeStarted,
         createdAt: createdAt,
         resumeId: resumeId ?? this.resumeId,
+        accountId: accountId,
       );
 
   @override
@@ -41,9 +47,17 @@ class Session {
           other.title == title &&
           other.resumeId == resumeId &&
           other.claudeStarted == claudeStarted &&
+          other.accountId == accountId &&
           other.createdAt == createdAt;
 
   @override
-  int get hashCode =>
-      Object.hash(id, projectId, title, resumeId, claudeStarted, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    projectId,
+    title,
+    resumeId,
+    claudeStarted,
+    createdAt,
+    accountId,
+  );
 }
