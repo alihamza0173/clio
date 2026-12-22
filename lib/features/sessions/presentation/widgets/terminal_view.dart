@@ -5,8 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/core_providers.dart';
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../providers/terminal_controller.dart';
+import '../providers/terminal_font_size.dart';
 import 'web_terminal_view.dart';
 
 class SessionTerminalView extends ConsumerWidget {
@@ -27,7 +28,7 @@ class SessionTerminalView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bridge = ref.watch(terminalControllerProvider(projectId, sessionId));
     return ColoredBox(
-      color: AppColors.background,
+      color: context.colors.background,
       child: DropTarget(
         onDragDone: (detail) {
           if (!active) return;
@@ -47,6 +48,8 @@ class SessionTerminalView extends ConsumerWidget {
             bridge: bridge,
             active: active,
             revision: revision,
+            brightness: Theme.of(context).brightness,
+            fontSize: ref.watch(terminalFontSizeProvider),
             onLink: (url) => ref.read(urlLauncherServiceProvider).open(url),
           ),
         ),

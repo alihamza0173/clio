@@ -4,9 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../accounts/presentation/widgets/account_switcher.dart';
+import '../../../sessions/presentation/providers/terminal_font_size.dart';
 import '../../../sessions/presentation/screens/project_sessions_screen.dart';
 import '../../../sessions/presentation/widgets/terminal_key_encoder.dart';
 import '../../domain/entities/project.dart';
@@ -46,9 +46,16 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   /// A global handler rather than [CallbackShortcuts], so the shortcut still
   /// works when no terminal holds focus.
   bool _onShortcut(KeyEvent event) {
-    if (event is! KeyDownEvent || !isSidebarShortcut(event)) return false;
+    if (event is! KeyDownEvent) return false;
+    final sidebar = isSidebarShortcut(event);
+    final zoom = terminalZoomDelta(event);
+    if (!sidebar && zoom == null) return false;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
-    ref.read(sidebarVisibleProvider.notifier).toggle();
+    if (sidebar) {
+      ref.read(sidebarVisibleProvider.notifier).toggle();
+    } else {
+      ref.read(terminalFontSizeProvider.notifier).zoom(zoom!);
+    }
     return true;
   }
 
@@ -69,7 +76,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
             maintainState: true,
             child: Container(
               width: 240,
-              color: AppColors.surface,
+              color: context.colors.surface,
               child: Column(
                 crossAxisAlignment: .stretch,
                 children: [
@@ -77,7 +84,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                     padding: const .fromLTRB(12, 14, 12, 8),
                     child: Text(
                       l10n.projectsTitle.toUpperCase(),
-                      style: AppTypography.label,
+                      style: context.labelStyle,
                     ),
                   ),
                   Expanded(
@@ -87,7 +94,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                       ),
                       error: (e, _) => Padding(
                         padding: const .all(12),
-                        child: Text('$e', style: AppTypography.label),
+                        child: Text('$e', style: context.labelStyle),
                       ),
                       data: (projects) => _ProjectsList(
                         projects: [
@@ -111,17 +118,14 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                   const Divider(height: 0.5),
                   TextButton.icon(
                     onPressed: _pickAndAdd,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.add,
                       size: 16,
-                      color: AppColors.primary,
+                      color: context.colors.primary,
                     ),
                     label: Text(
                       l10n.addProject,
-                      style: const TextStyle(
-                        color: AppColors.textSubtle,
-                        fontSize: 12,
-                      ),
+                      style: TextStyle(color: context.colors.textSubtle),
                     ),
                     style: TextButton.styleFrom(
                       alignment: .centerLeft,
@@ -135,7 +139,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           ),
           Visibility(
             visible: showSidebar,
-            child: const VerticalDivider(width: 0.5, color: AppColors.border),
+            child: VerticalDivider(width: 0.5, color: context.colors.border),
           ),
           Expanded(child: _buildDetail(projects, selected, l10n)),
         ],
@@ -160,7 +164,11 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 
     if (selected == null || _mountedProjects.isEmpty) {
       return Center(
-        child: Text(l10n.noSessionSelected, style: AppTypography.label),
+        child: Text(
+          l10n.noSessionSelected,
+          style: context.headingStyle,
+          textAlign: .center,
+        ),
       );
     }
 
@@ -223,7 +231,7 @@ class _ProjectsList extends StatelessWidget {
     if (projects.isEmpty) {
       return Padding(
         padding: const .all(12),
-        child: Text(emptyLabel, style: AppTypography.label),
+        child: Text(emptyLabel, style: context.labelStyle),
       );
     }
     return ListView.builder(

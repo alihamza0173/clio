@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
 /// Two-line row used by the suggestion dialogs, styled after the project rail
@@ -43,7 +42,7 @@ class _SuggestionTileState extends State<SuggestionTile> {
         opacity: enabled ? 1 : 0.45,
         child: Material(
           color: _hovered && enabled
-              ? AppColors.background
+              ? context.colors.background
               : Colors.transparent,
           child: InkWell(
             onTap: widget.onTap,
@@ -56,8 +55,8 @@ class _SuggestionTileState extends State<SuggestionTile> {
                     widget.icon,
                     size: 16,
                     color: enabled
-                        ? AppColors.textSecondary
-                        : AppColors.textMuted,
+                        ? context.colors.textSecondary
+                        : context.colors.textMuted,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -69,7 +68,7 @@ class _SuggestionTileState extends State<SuggestionTile> {
                           maxLines: 1,
                           overflow: .ellipsis,
                           style: AppTypography.tab.copyWith(
-                            color: AppColors.textPrimary,
+                            color: context.colors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -77,11 +76,7 @@ class _SuggestionTileState extends State<SuggestionTile> {
                           widget.subtitle,
                           maxLines: 1,
                           overflow: .ellipsis,
-                          style: const TextStyle(
-                            fontFamily: AppTypography.fontFamily,
-                            fontSize: 9,
-                            color: AppColors.textMuted,
-                          ),
+                          style: context.pathStyle,
                         ),
                       ],
                     ),
@@ -90,7 +85,7 @@ class _SuggestionTileState extends State<SuggestionTile> {
                   if (trailing != null)
                     trailing
                   else
-                    Text(widget.meta, style: AppTypography.label),
+                    Text(widget.meta, style: context.labelStyle),
                 ],
               ),
             ),

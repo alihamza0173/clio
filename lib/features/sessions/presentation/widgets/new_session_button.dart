@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../providers/sessions_notifier.dart';
 
 class NewSessionButton extends ConsumerWidget {
@@ -16,7 +16,7 @@ class NewSessionButton extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     return IconButton(
       icon: const Icon(Icons.add, size: 16),
-      color: AppColors.textSecondary,
+      color: context.colors.textSecondary,
       splashRadius: 14,
       tooltip: l10n.newSession,
       onPressed: () => _create(ref),

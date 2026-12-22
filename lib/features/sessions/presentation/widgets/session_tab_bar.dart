@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../projects/presentation/providers/sidebar_visibility.dart';
 import '../../domain/entities/session.dart';
@@ -34,12 +33,12 @@ class SessionTabBar extends ConsumerWidget {
 
     return Container(
       height: 36,
-      color: AppColors.surface,
+      color: context.colors.surface,
       child: Row(
         children: [
           IconButton(
             icon: const Icon(Icons.view_sidebar_outlined, size: 16),
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
             splashRadius: 14,
             tooltip: AppLocalizations.of(context)
                 .toggleSidebar(Platform.isMacOS ? '⌘B' : 'Ctrl+Shift+B'),
@@ -158,9 +157,9 @@ class _SessionTabState extends ConsumerState<_SessionTab> {
       onTap: widget.onSelect,
       child: Container(
         decoration: BoxDecoration(
-          color: active ? AppColors.background : Colors.transparent,
-          border: const Border(
-            right: BorderSide(color: AppColors.border, width: 0.5),
+          color: active ? context.colors.background : Colors.transparent,
+          border: Border(
+            right: BorderSide(color: context.colors.border, width: 0.5),
           ),
         ),
         child: Stack(
@@ -176,17 +175,17 @@ class _SessionTabState extends ConsumerState<_SessionTab> {
                     session.title,
                     style: AppTypography.tab.copyWith(
                       color: active
-                          ? AppColors.textPrimary
-                          : AppColors.textSecondary,
+                          ? context.colors.textPrimary
+                          : context.colors.textSecondary,
                     ),
                   ),
                   const SizedBox(width: 8),
                   GestureDetector(
                     onTap: widget.onClose,
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
                       size: 12,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -208,15 +207,15 @@ class _SessionTabState extends ConsumerState<_SessionTab> {
   Widget _underline(SessionStatus status) => switch (status) {
     SessionStatus.busy => LinearProgressIndicator(
       minHeight: 2,
-      color: AppColors.primary,
+      color: context.colors.primary,
       backgroundColor: active
-          ? AppColors.primary.withValues(alpha: 0.35)
+          ? context.colors.primary.withValues(alpha: 0.35)
           : Colors.transparent,
     ),
-    SessionStatus.needsAttention => const ColoredBox(color: AppColors.warning),
+    SessionStatus.needsAttention => ColoredBox(color: context.colors.warning),
     SessionStatus.idle =>
       active
-          ? const ColoredBox(color: AppColors.primary)
+          ? ColoredBox(color: context.colors.primary)
           : const SizedBox.shrink(),
   };
 
@@ -225,8 +224,8 @@ class _SessionTabState extends ConsumerState<_SessionTab> {
       child: Container(
         width: 8,
         height: 8,
-        decoration: const BoxDecoration(
-          color: AppColors.warning,
+        decoration: BoxDecoration(
+          color: context.colors.warning,
           shape: .circle,
         ),
       ),

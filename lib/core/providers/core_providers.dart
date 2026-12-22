@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/claude_hook_server.dart';
 import '../services/claude_session_service.dart';
+import '../services/claude_theme_service.dart';
 import '../services/process_service.dart';
 import '../services/pty_service.dart';
 import '../services/shell_env_service.dart';
@@ -40,6 +41,10 @@ final ptyServiceProvider = Provider<PtyService>(
 
 final claudeSessionServiceProvider = Provider<ClaudeSessionService>(
   (ref) => const ClaudeSessionService(),
+);
+
+final claudeThemeServiceProvider = Provider<ClaudeThemeService>(
+  (ref) => const ClaudeThemeService(),
 );
 
 final claudeHookServerProvider = Provider<ClaudeHookServer>((ref) {

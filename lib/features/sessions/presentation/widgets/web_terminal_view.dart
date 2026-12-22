@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +19,8 @@ class WebTerminalView extends StatefulWidget {
     required this.active,
     required this.revision,
     required this.onLink,
+    required this.brightness,
+    required this.fontSize,
   });
 
   final TerminalBridge bridge;
@@ -25,6 +28,9 @@ class WebTerminalView extends StatefulWidget {
 
   /// Called with a URL the user clicked in the terminal; opens it externally.
   final ValueChanged<String> onLink;
+
+  final Brightness brightness;
+  final int fontSize;
 
   /// Changes whenever a sibling terminal is mounted or unmounted.
   final int revision;
@@ -50,6 +56,13 @@ class _WebTerminalViewState extends State<WebTerminalView> {
     }
   }
 
+  String get _appearance =>
+      jsonEncode({'mode': widget.brightness.name, 'fontSize': widget.fontSize});
+
+  void _applyAppearance() => _web?.evaluateJavascript(
+    source: 'window.clioSetTheme && window.clioSetTheme($_appearance)',
+  );
+
   void _nudge() => _web?.evaluateJavascript(
     source: 'window.clioNudge && window.clioNudge()',
   );
@@ -70,6 +83,10 @@ class _WebTerminalViewState extends State<WebTerminalView> {
     if (!identical(widget.bridge, oldWidget.bridge)) {
       oldWidget.bridge.onOutput = null;
       _bindOutput();
+    }
+    if (widget.brightness != oldWidget.brightness ||
+        widget.fontSize != oldWidget.fontSize) {
+      _applyAppearance();
     }
     if (widget.active && !oldWidget.active) {
       _grabKeyboard();
@@ -97,6 +114,7 @@ class _WebTerminalViewState extends State<WebTerminalView> {
     final msg = jsonDecode(args.first as String) as Map<String, dynamic>;
     switch (msg['type']) {
       case 'ready':
+        _applyAppearance();
         widget.bridge.handleReady(
           (msg['cols'] as num).toInt(),
           (msg['rows'] as num).toInt(),
@@ -159,6 +177,12 @@ class _WebTerminalViewState extends State<WebTerminalView> {
         onKeyEvent: _onKey,
         child: InAppWebView(
           initialFile: 'assets/web_terminal/index.html',
+          initialUserScripts: UnmodifiableListView([
+            UserScript(
+              source: 'window.clioInitial = $_appearance;',
+              injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+            ),
+          ]),
           initialSettings: InAppWebViewSettings(
             transparentBackground: true,
             allowFileAccessFromFileURLs: true,

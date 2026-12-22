@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../providers/claude_chat_suggestions.dart';
 import 'resume_chat_dialog.dart';
 
@@ -22,7 +22,7 @@ class ResumeChatButton extends ConsumerWidget {
 
     return IconButton(
       icon: const Icon(Icons.history, size: 16),
-      color: AppColors.textSecondary,
+      color: context.colors.textSecondary,
       splashRadius: 14,
       tooltip: l10n.restorePreviousChatCount(chats.length),
       onPressed: () => ResumeChatDialog.show(context, projectId),

@@ -14,6 +14,26 @@ bool isSidebarShortcut(KeyEvent event) {
   return kb.isControlPressed && kb.isShiftPressed && !kb.isMetaPressed;
 }
 
+/// Font size step for `Cmd` (`Ctrl` off macOS) with `+`, `-` or `0`; zero means
+/// reset, null means [event] is not a zoom shortcut.
+int? terminalZoomDelta(KeyEvent event) {
+  final kb = HardwareKeyboard.instance;
+  final primary = Platform.isMacOS ? kb.isMetaPressed : kb.isControlPressed;
+  if (!primary || kb.isAltPressed) return null;
+  final key = event.logicalKey;
+  if (key == LogicalKeyboardKey.equal ||
+      key == LogicalKeyboardKey.add ||
+      key == LogicalKeyboardKey.numpadAdd) {
+    return 1;
+  }
+  if (key == LogicalKeyboardKey.minus ||
+      key == LogicalKeyboardKey.numpadSubtract) {
+    return kb.isShiftPressed ? null : -1;
+  }
+  if (key == LogicalKeyboardKey.digit0) return 0;
+  return null;
+}
+
 /// Translates a Flutter [KeyEvent] into the byte sequence a PTY expects.
 ///
 /// The terminal renderer (xterm.js) runs inside a WKWebView that never receives
@@ -23,7 +43,11 @@ bool isSidebarShortcut(KeyEvent event) {
 /// (Ghostty-style: start/end of line, kill-to-start); `Option` (alt) is Meta.
 /// `Shift+Enter` sends Esc+CR so claude inserts a newline instead of submitting.
 List<int>? encodeTerminalKey(KeyEvent event) {
-  if (event is KeyUpEvent || isSidebarShortcut(event)) return null;
+  if (event is KeyUpEvent ||
+      isSidebarShortcut(event) ||
+      terminalZoomDelta(event) != null) {
+    return null;
+  }
 
   final kb = HardwareKeyboard.instance;
   final key = event.logicalKey;

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../projects/domain/entities/project.dart';
 import '../../domain/entities/session.dart';
@@ -51,7 +50,7 @@ class _ProjectSessionsScreenState extends ConsumerState<ProjectSessionsScreen> {
     return Column(
       children: [
         SessionTabBar(projectId: project.id, visible: widget.visible),
-        const Divider(height: 0.5, color: AppColors.border),
+        Divider(height: 0.5, color: context.colors.border),
         Expanded(
           child: sessionsAsync.when(
             skipLoadingOnReload: true,
@@ -63,7 +62,7 @@ class _ProjectSessionsScreenState extends ConsumerState<ProjectSessionsScreen> {
               ),
             ),
             error: (e, _) =>
-                Center(child: Text('$e', style: AppTypography.label)),
+                Center(child: Text('$e', style: context.labelStyle)),
             data: (sessions) {
               if (sessions.isEmpty) {
                 return _EmptySessions(projectId: project.id);
@@ -133,7 +132,11 @@ class _EmptySessions extends ConsumerWidget {
       child: Column(
         mainAxisSize: .min,
         children: [
-          Text(l10n.noSessions, style: AppTypography.label),
+          Text(
+            l10n.noSessions,
+            style: context.headingStyle,
+            textAlign: .center,
+          ),
           const SizedBox(height: 16),
           Row(
             mainAxisSize: .min,
@@ -147,15 +150,15 @@ class _EmptySessions extends ConsumerWidget {
                 const SizedBox(width: 8),
                 TextButton.icon(
                   onPressed: () => ResumeChatDialog.show(context, projectId),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.history,
                     size: 14,
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                   ),
                   label: Text(
                     l10n.restorePreviousChatCount(restorable),
                     style: AppTypography.tab.copyWith(
-                      color: AppColors.textSubtle,
+                      color: context.colors.textSubtle,
                     ),
                   ),
                 ),

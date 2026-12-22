@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../sessions/presentation/providers/session_status.dart';
 import '../../domain/entities/project.dart';
@@ -30,8 +29,10 @@ class HiddenProjectsSection extends ConsumerWidget {
     );
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.border, width: 0.5)),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: context.colors.border, width: 0.5),
+        ),
       ),
       child: Column(
         crossAxisAlignment: .stretch,
@@ -44,7 +45,7 @@ class HiddenProjectsSection extends ConsumerWidget {
                 border: BorderDirectional(
                   start: BorderSide(
                     color: needsAttention
-                        ? AppColors.warning
+                        ? context.colors.warning
                         : Colors.transparent,
                     width: 2,
                   ),
@@ -56,16 +57,16 @@ class HiddenProjectsSection extends ConsumerWidget {
                   AnimatedRotation(
                     turns: expanded ? 0 : -0.25,
                     duration: const Duration(milliseconds: 150),
-                    child: const Icon(
+                    child: Icon(
                       Icons.expand_more,
                       size: 14,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     l10n.hiddenProjectsHeader(projects.length).toUpperCase(),
-                    style: AppTypography.label,
+                    style: context.labelStyle,
                   ),
                 ],
               ),

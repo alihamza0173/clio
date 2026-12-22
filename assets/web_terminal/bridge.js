@@ -1,29 +1,55 @@
 (function () {
   'use strict';
 
-  var theme = {
-    background: '#0D1117',
-    foreground: '#E6EDF3',
-    cursor: '#E6EDF3',
-    cursorAccent: '#0D1117',
-    selectionBackground: '#284566',
-    black: '#484F58',
-    red: '#FF7B72',
-    green: '#7EE787',
-    yellow: '#E3B341',
-    blue: '#79C0FF',
-    magenta: '#D2A8FF',
-    cyan: '#56D4DD',
-    white: '#C9D1D9',
-    brightBlack: '#6E7681',
-    brightRed: '#FFA198',
-    brightGreen: '#56D364',
-    brightYellow: '#E3B341',
-    brightBlue: '#A5D6FF',
-    brightMagenta: '#D2A8FF',
-    brightCyan: '#56D4DD',
-    brightWhite: '#F0F6FC'
+  var themes = {
+    dark: {
+      background: '#262624',
+      foreground: '#FAF9F5',
+      cursor: '#FAF9F5',
+      cursorAccent: '#262624',
+      selectionBackground: '#4A4843',
+      black: '#5C5A54',
+      red: '#E5705F',
+      green: '#7FB77E',
+      yellow: '#E0AF52',
+      blue: '#86A8D9',
+      magenta: '#C39BD3',
+      cyan: '#7FBFB8',
+      white: '#C2C0B6',
+      brightBlack: '#87857D',
+      brightRed: '#F08E7F',
+      brightGreen: '#9CCF9A',
+      brightYellow: '#EDC677',
+      brightBlue: '#A6C2EA',
+      brightMagenta: '#D7B7E3',
+      brightCyan: '#9DD6CF',
+      brightWhite: '#FAF9F5'
+    },
+    light: {
+      background: '#FAF9F5',
+      foreground: '#141413',
+      cursor: '#141413',
+      cursorAccent: '#FAF9F5',
+      selectionBackground: '#DDD9CC',
+      black: '#141413',
+      red: '#B3402F',
+      green: '#3E7D41',
+      yellow: '#8A6100',
+      blue: '#2F62A8',
+      magenta: '#8547A0',
+      cyan: '#1F7A73',
+      white: '#6B6A64',
+      brightBlack: '#57564F',
+      brightRed: '#C24E3B',
+      brightGreen: '#347A38',
+      brightYellow: '#7A5600',
+      brightBlue: '#3A6FB8',
+      brightMagenta: '#9655B2',
+      brightCyan: '#17706A',
+      brightWhite: '#3D3D3A'
+    }
   };
+  var initial = window.clioInitial || { mode: 'dark', fontSize: 12 };
 
   // OSC 8 hyperlinks (what claude emits for PR/issue URLs) are resolved by
   // xterm's own link provider, not by WebLinksAddon. Without a linkHandler it
@@ -40,8 +66,8 @@
 
   var term = new Terminal({
     fontFamily: 'JetBrains Mono, monospace',
-    fontSize: 13,
-    lineHeight: 1.2,
+    fontSize: initial.fontSize,
+    lineHeight: 1.0,
     scrollback: 10000,
     allowProposedApi: true,
     cursorBlink: true,
@@ -49,7 +75,7 @@
     cursorInactiveStyle: 'block',
     macOptionIsMeta: true,
     linkHandler: linkHandler,
-    theme: theme
+    theme: themes[initial.mode]
   });
 
   // Flutter owns the physical keyboard and writes encoded bytes straight to the
@@ -126,15 +152,16 @@
   window.clioFocus = function () { term.focus(); };
   window.clioNudge = function () { doFit(); };
   window.clioCopy = function () { return term.getSelection(); };
-  window.clioSetTheme = function (json) {
-    try {
-      var t = JSON.parse(json);
-      if (t.theme) term.options.theme = t.theme;
-      if (t.fontFamily) term.options.fontFamily = t.fontFamily;
-      if (t.fontSize) term.options.fontSize = t.fontSize;
-      if (t.lineHeight) term.options.lineHeight = t.lineHeight;
-      doFit();
-    } catch (e) { }
+  function applyPageColors(mode) {
+    document.documentElement.className = mode;
+  }
+  applyPageColors(initial.mode);
+
+  window.clioSetTheme = function (settings) {
+    term.options.theme = themes[settings.mode];
+    term.options.fontSize = settings.fontSize;
+    applyPageColors(settings.mode);
+    doFit();
   };
 
   // Only fires from clioPaste (the webview never holds keyboard focus).

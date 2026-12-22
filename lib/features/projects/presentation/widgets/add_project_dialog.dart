@@ -7,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:clio/l10n/app_localizations.dart';
 
 import '../../../../core/services/claude_session_service.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/relative_time.dart';
 import '../../../../core/widgets/app_dialog_shell.dart';
@@ -58,17 +57,14 @@ class _AddProjectDialogState extends ConsumerState<AddProjectDialog> {
           children: [
             TextButton.icon(
               onPressed: _browse,
-              icon: const Icon(
+              icon: Icon(
                 Icons.folder_open,
                 size: 14,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
               label: Text(
                 l10n.browseForFolder,
-                style: const TextStyle(
-                  color: AppColors.textSubtle,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: context.colors.textSubtle),
               ),
             ),
             const Spacer(),
@@ -76,10 +72,7 @@ class _AddProjectDialogState extends ConsumerState<AddProjectDialog> {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 l10n.cancel,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: context.colors.textSecondary),
               ),
             ),
           ],
@@ -94,13 +87,15 @@ class _AddProjectDialogState extends ConsumerState<AddProjectDialog> {
             child: TextField(
               controller: _search,
               autofocus: true,
-              style: AppTypography.tab.copyWith(color: AppColors.textPrimary),
+              style: AppTypography.tab.copyWith(
+                color: context.colors.textPrimary,
+              ),
               decoration: InputDecoration(
                 hintText: l10n.searchFoldersHint,
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
                   size: 14,
-                  color: AppColors.textMuted,
+                  color: context.colors.textMuted,
                 ),
                 prefixIconConstraints: const BoxConstraints(
                   minWidth: 32,
@@ -114,7 +109,7 @@ class _AddProjectDialogState extends ConsumerState<AddProjectDialog> {
             padding: const .fromLTRB(16, 0, 16, 8),
             child: Text(
               l10n.fromClaudeHistory.toUpperCase(),
-              style: AppTypography.label,
+              style: context.labelStyle,
             ),
           ),
           Expanded(
@@ -182,13 +177,13 @@ class _AddProjectDialogState extends ConsumerState<AddProjectDialog> {
               ? Row(
                   mainAxisSize: .min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.check,
                       size: 12,
-                      color: AppColors.accentGreen,
+                      color: context.colors.accentGreen,
                     ),
                     const SizedBox(width: 4),
-                    Text(l10n.projectAlreadyAdded, style: AppTypography.label),
+                    Text(l10n.projectAlreadyAdded, style: context.labelStyle),
                   ],
                 )
               : null,
@@ -199,7 +194,7 @@ class _AddProjectDialogState extends ConsumerState<AddProjectDialog> {
 
   Widget _message(String text) => Padding(
     padding: const .all(16),
-    child: Text(text, style: AppTypography.label),
+    child: Text(text, style: context.labelStyle),
   );
 
   Future<void> _browse() async {

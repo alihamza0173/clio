@@ -25,14 +25,19 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0D1117;
+      background: #262624;
     }
 
+    html.light,
+    html.light body {
+      background: #FAF9F5;
+    }
+
+    /* Inset rather than padded: FitAddon counts a parent's padding as usable
+       rows, and padding on .xterm exposes its black viewport. */
     #terminal {
-      width: 100%;
-      height: 100%;
-      padding: 8px;
-      box-sizing: border-box;
+      position: absolute;
+      inset: 8px;
     }
 
     .xterm .xterm-viewport::-webkit-scrollbar {
@@ -40,8 +45,12 @@
     }
 
     .xterm .xterm-viewport::-webkit-scrollbar-thumb {
-      background: #30363D;
+      background: #4A4843;
       border-radius: 5px;
+    }
+
+    html.light .xterm .xterm-viewport::-webkit-scrollbar-thumb {
+      background: #DDD9CC;
     }
 
     .xterm .xterm-viewport::-webkit-scrollbar-track {

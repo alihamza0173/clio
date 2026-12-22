@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
 /// Chrome for clio's list-style dialogs: a titled panel with a scrollable body
@@ -46,23 +45,17 @@ class AppDialogShell extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
-                        Text(title.toUpperCase(), style: AppTypography.label),
+                        Text(title, style: context.headingStyle),
                         if (subtitle != null) ...[
                           const SizedBox(height: 6),
-                          Text(
-                            subtitle,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
+                          Text(subtitle, style: context.labelStyle),
                         ],
                       ],
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, size: 14),
-                    color: AppColors.textSecondary,
+                    color: context.colors.textSecondary,
                     padding: .zero,
                     constraints: const BoxConstraints(
                       minWidth: 20,

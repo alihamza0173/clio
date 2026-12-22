@@ -37,9 +37,9 @@ class ResumeChatDialog extends ConsumerWidget {
           padding: .all(24),
           child: Center(child: CircularProgressIndicator.adaptive()),
         ),
-        error: (e, _) => _message('$e'),
+        error: (e, _) => _message(context, '$e'),
         data: (chats) {
-          if (chats.isEmpty) return _message(l10n.noPreviousChats);
+          if (chats.isEmpty) return _message(context, l10n.noPreviousChats);
           return ListView.builder(
             padding: .zero,
             shrinkWrap: true,
@@ -87,8 +87,8 @@ class ResumeChatDialog extends ConsumerWidget {
     active.select((await sessions.restoreChat(chat)).id);
   }
 
-  Widget _message(String text) => Padding(
+  Widget _message(BuildContext context, String text) => Padding(
     padding: const .all(16),
-    child: Text(text, style: AppTypography.label),
+    child: Text(text, style: context.labelStyle),
   );
 }

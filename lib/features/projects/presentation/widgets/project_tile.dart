@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../sessions/presentation/providers/session_status.dart';
 import '../../domain/entities/project.dart';
@@ -41,7 +40,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
             _showContextMenu(details.globalPosition, l10n),
         child: Material(
           color: widget.selected || _hovered
-              ? AppColors.background
+              ? context.colors.background
               : Colors.transparent,
           child: InkWell(
             onTap: () => ref
@@ -53,9 +52,9 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                 border: BorderDirectional(
                   start: BorderSide(
                     color: needsAttention
-                        ? AppColors.warning
+                        ? context.colors.warning
                         : widget.selected
-                        ? AppColors.primary
+                        ? context.colors.primary
                         : Colors.transparent,
                     width: 2,
                   ),
@@ -74,7 +73,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                                 ? Icons.folder_off_outlined
                                 : Icons.folder_outlined,
                             size: 16,
-                            color: AppColors.textSecondary,
+                            color: context.colors.textSecondary,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -87,19 +86,15 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                                   overflow: .ellipsis,
                                   style: AppTypography.tab.copyWith(
                                     color: widget.selected
-                                        ? AppColors.textPrimary
-                                        : AppColors.textSubtle,
+                                        ? context.colors.textPrimary
+                                        : context.colors.textSubtle,
                                   ),
                                 ),
                                 Text(
                                   _project.path,
                                   maxLines: 1,
                                   overflow: .ellipsis,
-                                  style: const TextStyle(
-                                    fontFamily: AppTypography.fontFamily,
-                                    fontSize: 9,
-                                    color: AppColors.textMuted,
-                                  ),
+                                  style: context.pathStyle,
                                 ),
                               ],
                             ),
@@ -119,9 +114,9 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
                             begin: AlignmentDirectional.centerStart,
                             end: AlignmentDirectional.centerEnd,
                             colors: [
-                              AppColors.background.withValues(alpha: 0),
-                              AppColors.background,
-                              AppColors.background,
+                              context.colors.background.withValues(alpha: 0),
+                              context.colors.background,
+                              context.colors.background,
                             ],
                             stops: const [0, 0.35, 1],
                           ),
@@ -174,7 +169,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
         Overlay.of(context).context.findRenderObject()! as RenderBox;
     final action = await showMenu<_TileAction>(
       context: context,
-      color: AppColors.surface,
+      color: context.colors.surface,
       position: RelativeRect.fromRect(
         position & Size.zero,
         Offset.zero & overlay.size,
@@ -185,7 +180,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
           height: 36,
           child: Text(
             _project.hidden ? l10n.unhideProject : l10n.hideProject,
-            style: AppTypography.tab.copyWith(color: AppColors.textSubtle),
+            style: AppTypography.tab.copyWith(color: context.colors.textSubtle),
           ),
         ),
         PopupMenuItem(
@@ -193,7 +188,9 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
           height: 36,
           child: Text(
             l10n.removeProject,
-            style: AppTypography.tab.copyWith(color: AppColors.accentOrange),
+            style: AppTypography.tab.copyWith(
+              color: context.colors.accentOrange,
+            ),
           ),
         ),
       ],
@@ -213,7 +210,7 @@ class _ProjectTileState extends ConsumerState<ProjectTile> {
     final confirmed = await showAdaptiveDialog<bool>(
       context: context,
       builder: (context) => AlertDialog.adaptive(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.colors.surface,
         content: Text(l10n.removeProjectConfirm(_project.name)),
         actions: [
           if (Platform.isMacOS) ...[
@@ -269,7 +266,7 @@ class _ActionIcon extends StatelessWidget {
       child: IconButton(
         padding: .zero,
         icon: Icon(icon, size: 13),
-        color: AppColors.textMuted,
+        color: context.colors.textMuted,
         splashRadius: 12,
         tooltip: tooltip,
         onPressed: onPressed,

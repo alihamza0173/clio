@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_dialog_shell.dart';
 
@@ -47,17 +46,14 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
           children: [
             TextButton.icon(
               onPressed: _pickFolder,
-              icon: const Icon(
+              icon: Icon(
                 Icons.folder_open,
                 size: 14,
-                color: AppColors.primary,
+                color: context.colors.primary,
               ),
               label: Text(
                 l10n.chooseFolder,
-                style: const TextStyle(
-                  color: AppColors.textSubtle,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: context.colors.textSubtle),
               ),
             ),
             const Spacer(),
@@ -65,10 +61,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 l10n.cancel,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: context.colors.textSecondary),
               ),
             ),
             TextButton(
@@ -87,7 +80,9 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
             TextField(
               controller: _name,
               autofocus: true,
-              style: AppTypography.tab.copyWith(color: AppColors.textPrimary),
+              style: AppTypography.tab.copyWith(
+                color: context.colors.textPrimary,
+              ),
               decoration: InputDecoration(hintText: l10n.accountNameHint),
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) {
@@ -100,7 +95,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
                 _configDir!,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: AppTypography.label,
+                style: context.labelStyle,
               ),
             ],
           ],
@@ -115,7 +110,7 @@ class _AddAccountDialogState extends State<AddAccountDialog> {
     setState(() => _configDir = path);
   }
 
-  void _submit() => Navigator.of(
-    context,
-  ).pop((name: _name.text.trim(), configDir: _configDir));
+  void _submit() =>
+      Navigator.of(context)
+          .pop((name: _name.text.trim(), configDir: _configDir));
 }

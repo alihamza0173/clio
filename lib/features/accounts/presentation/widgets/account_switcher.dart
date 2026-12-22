@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:clio/l10n/app_localizations.dart';
 
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/account.dart';
 import '../providers/accounts_notifier.dart';
@@ -30,10 +29,10 @@ class AccountSwitcher extends ConsumerWidget {
             padding: const .symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.account_circle_outlined,
                   size: 16,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -42,14 +41,14 @@ class AccountSwitcher extends ConsumerWidget {
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: AppTypography.tab.copyWith(
-                      color: AppColors.textSubtle,
+                      color: context.colors.textSubtle,
                     ),
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.unfold_more,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ],
             ),
@@ -73,7 +72,7 @@ class AccountSwitcher extends ConsumerWidget {
 
     final choice = await showMenu<_Choice>(
       context: context,
-      color: AppColors.surface,
+      color: context.colors.surface,
       constraints: BoxConstraints(minWidth: box.size.width),
       position: RelativeRect.fromLTRB(
         topLeft.dx,
@@ -91,10 +90,10 @@ class AccountSwitcher extends ConsumerWidget {
                 SizedBox.square(
                   dimension: 14,
                   child: account.id == activeId
-                      ? const Icon(
+                      ? Icon(
                           Icons.check,
                           size: 14,
-                          color: AppColors.accentGreen,
+                          color: context.colors.accentGreen,
                         )
                       : null,
                 ),
@@ -105,7 +104,7 @@ class AccountSwitcher extends ConsumerWidget {
                     maxLines: 1,
                     overflow: .ellipsis,
                     style: AppTypography.tab.copyWith(
-                      color: AppColors.textSubtle,
+                      color: context.colors.textSubtle,
                     ),
                   ),
                 ),
@@ -118,7 +117,7 @@ class AccountSwitcher extends ConsumerWidget {
           height: 36,
           child: Text(
             l10n.addAccount,
-            style: AppTypography.tab.copyWith(color: AppColors.textSubtle),
+            style: AppTypography.tab.copyWith(color: context.colors.textSubtle),
           ),
         ),
         if (activeId != Account.defaultId)
@@ -127,7 +126,9 @@ class AccountSwitcher extends ConsumerWidget {
             height: 36,
             child: Text(
               l10n.removeAccount,
-              style: AppTypography.tab.copyWith(color: AppColors.accentOrange),
+              style: AppTypography.tab.copyWith(
+                color: context.colors.accentOrange,
+              ),
             ),
           ),
       ],
@@ -163,7 +164,7 @@ class AccountSwitcher extends ConsumerWidget {
     final confirmed = await showAdaptiveDialog<bool>(
       context: context,
       builder: (context) => AlertDialog.adaptive(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.colors.surface,
         content: Text(l10n.removeAccountConfirm(name)),
         actions: [
           if (Platform.isMacOS) ...[
