@@ -1,6 +1,18 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
+
+/// Cmd+B on macOS. Elsewhere Ctrl+Shift+B, leaving plain Ctrl+B to claude.
+bool isSidebarShortcut(KeyEvent event) {
+  if (event.logicalKey != LogicalKeyboardKey.keyB) return false;
+  final kb = HardwareKeyboard.instance;
+  if (kb.isAltPressed) return false;
+  if (Platform.isMacOS) {
+    return kb.isMetaPressed && !kb.isControlPressed && !kb.isShiftPressed;
+  }
+  return kb.isControlPressed && kb.isShiftPressed && !kb.isMetaPressed;
+}
 
 /// Translates a Flutter [KeyEvent] into the byte sequence a PTY expects.
 ///
@@ -11,7 +23,7 @@ import 'package:flutter/services.dart';
 /// (Ghostty-style: start/end of line, kill-to-start); `Option` (alt) is Meta.
 /// `Shift+Enter` sends Esc+CR so claude inserts a newline instead of submitting.
 List<int>? encodeTerminalKey(KeyEvent event) {
-  if (event is KeyUpEvent) return null;
+  if (event is KeyUpEvent || isSidebarShortcut(event)) return null;
 
   final kb = HardwareKeyboard.instance;
   final key = event.logicalKey;

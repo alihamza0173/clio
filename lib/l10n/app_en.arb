@@ -2,6 +2,10 @@
   "@@locale": "en",
   "appTitle": "clio",
   "projectsTitle": "Projects",
+  "toggleSidebar": "Toggle sidebar ({shortcut})",
+  "@toggleSidebar": {
+    "placeholders": { "shortcut": { "type": "String" } }
+  },
   "addProject": "Add project",
   "noProjects": "No projects yet. Add a folder to get started.",
   "removeProject": "Remove project",

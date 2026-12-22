@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:clio/l10n/app_localizations.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../projects/presentation/providers/sidebar_visibility.dart';
 import '../../domain/entities/session.dart';
 import '../providers/session_status.dart';
 import '../providers/sessions_notifier.dart';
@@ -32,6 +37,14 @@ class SessionTabBar extends ConsumerWidget {
       color: AppColors.surface,
       child: Row(
         children: [
+          IconButton(
+            icon: const Icon(Icons.view_sidebar_outlined, size: 16),
+            color: AppColors.textSecondary,
+            splashRadius: 14,
+            tooltip: AppLocalizations.of(context)
+                .toggleSidebar(Platform.isMacOS ? '⌘B' : 'Ctrl+Shift+B'),
+            onPressed: () => ref.read(sidebarVisibleProvider.notifier).toggle(),
+          ),
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,

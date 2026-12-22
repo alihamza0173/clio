@@ -16,6 +16,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get projectsTitle => 'المشاريع';
 
   @override
+  String toggleSidebar(String shortcut) {
+    return 'إظهار/إخفاء الشريط الجانبي ($shortcut)';
+  }
+
+  @override
   String get addProject => 'إضافة مشروع';
 
   @override

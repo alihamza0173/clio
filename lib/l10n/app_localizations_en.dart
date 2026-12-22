@@ -16,6 +16,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get projectsTitle => 'Projects';
 
   @override
+  String toggleSidebar(String shortcut) {
+    return 'Toggle sidebar ($shortcut)';
+  }
+
+  @override
   String get addProject => 'Add project';
 
   @override

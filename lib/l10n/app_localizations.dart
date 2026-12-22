@@ -107,6 +107,12 @@ abstract class AppLocalizations {
   /// **'Projects'**
   String get projectsTitle;
 
+  /// No description provided for @toggleSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle sidebar ({shortcut})'**
+  String toggleSidebar(String shortcut);
+
   /// No description provided for @addProject.
   ///
   /// In en, this message translates to:

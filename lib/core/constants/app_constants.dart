@@ -6,6 +6,8 @@ abstract final class AppConstants {
   static const String selectedProjectStorageKey = 'clio.selected_project';
   static const String activeSessionStorageKeyPrefix = 'clio.active_session.';
 
+  static const String sidebarVisibleStorageKey = 'clio.sidebar_visible';
+
   static const String accountsStorageKey = 'clio.accounts';
   static const String activeAccountStorageKey = 'clio.active_account';
 

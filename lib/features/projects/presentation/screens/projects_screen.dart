@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,9 +8,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../accounts/presentation/widgets/account_switcher.dart';
 import '../../../sessions/presentation/screens/project_sessions_screen.dart';
+import '../../../sessions/presentation/widgets/terminal_key_encoder.dart';
 import '../../domain/entities/project.dart';
 import '../providers/claude_project_suggestions.dart';
 import '../providers/projects_notifier.dart';
+import '../providers/sidebar_visibility.dart';
 import '../widgets/add_project_dialog.dart';
 import '../widgets/hidden_projects_section.dart';
 import '../widgets/project_tile.dart';
@@ -29,82 +32,111 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   int _revision = 0;
 
   @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_onShortcut);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onShortcut);
+    super.dispose();
+  }
+
+  /// A global handler rather than [CallbackShortcuts], so the shortcut still
+  /// works when no terminal holds focus.
+  bool _onShortcut(KeyEvent event) {
+    if (event is! KeyDownEvent || !isSidebarShortcut(event)) return false;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    ref.read(sidebarVisibleProvider.notifier).toggle();
+    return true;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final projectsAsync = ref.watch(projectsProvider);
     final selectedId = ref.watch(selectedProjectIdProvider);
     final projects = projectsAsync.value;
     final selected = _selectedProject(projects, selectedId);
+    final showSidebar = ref.watch(sidebarVisibleProvider) || selected == null;
 
     return Scaffold(
       body: Row(
         children: [
-          Container(
-            width: 240,
-            color: AppColors.surface,
-            child: Column(
-              crossAxisAlignment: .stretch,
-              children: [
-                Padding(
-                  padding: const .fromLTRB(12, 14, 12, 8),
-                  child: Text(
-                    l10n.projectsTitle.toUpperCase(),
-                    style: AppTypography.label,
-                  ),
-                ),
-                Expanded(
-                  child: projectsAsync.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator.adaptive(),
-                    ),
-                    error: (e, _) => Padding(
-                      padding: const .all(12),
-                      child: Text('$e', style: AppTypography.label),
-                    ),
-                    data: (projects) => _ProjectsList(
-                      projects: [
-                        for (final p in projects)
-                          if (!p.hidden) p,
-                      ],
-                      selectedId: selectedId,
-                      emptyLabel: l10n.noProjects,
+          Visibility(
+            visible: showSidebar,
+            maintainState: true,
+            child: Container(
+              width: 240,
+              color: AppColors.surface,
+              child: Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Padding(
+                    padding: const .fromLTRB(12, 14, 12, 8),
+                    child: Text(
+                      l10n.projectsTitle.toUpperCase(),
+                      style: AppTypography.label,
                     ),
                   ),
-                ),
-                HiddenProjectsSection(
-                  projects: [
-                    for (final p in projects ?? const <Project>[])
-                      if (p.hidden) p,
-                  ],
-                  selectedId: selectedId,
-                ),
-                const Divider(height: 0.5),
-                const AccountSwitcher(),
-                const Divider(height: 0.5),
-                TextButton.icon(
-                  onPressed: _pickAndAdd,
-                  icon: const Icon(
-                    Icons.add,
-                    size: 16,
-                    color: AppColors.primary,
-                  ),
-                  label: Text(
-                    l10n.addProject,
-                    style: const TextStyle(
-                      color: AppColors.textSubtle,
-                      fontSize: 12,
+                  Expanded(
+                    child: projectsAsync.when(
+                      loading: () => const Center(
+                        child: CircularProgressIndicator.adaptive(),
+                      ),
+                      error: (e, _) => Padding(
+                        padding: const .all(12),
+                        child: Text('$e', style: AppTypography.label),
+                      ),
+                      data: (projects) => _ProjectsList(
+                        projects: [
+                          for (final p in projects)
+                            if (!p.hidden) p,
+                        ],
+                        selectedId: selectedId,
+                        emptyLabel: l10n.noProjects,
+                      ),
                     ),
                   ),
-                  style: TextButton.styleFrom(
-                    alignment: .centerLeft,
-                    padding: const .symmetric(horizontal: 12, vertical: 12),
-                    shape: const RoundedRectangleBorder(),
+                  HiddenProjectsSection(
+                    projects: [
+                      for (final p in projects ?? const <Project>[])
+                        if (p.hidden) p,
+                    ],
+                    selectedId: selectedId,
                   ),
-                ),
-              ],
+                  const Divider(height: 0.5),
+                  const AccountSwitcher(),
+                  const Divider(height: 0.5),
+                  TextButton.icon(
+                    onPressed: _pickAndAdd,
+                    icon: const Icon(
+                      Icons.add,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
+                    label: Text(
+                      l10n.addProject,
+                      style: const TextStyle(
+                        color: AppColors.textSubtle,
+                        fontSize: 12,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      alignment: .centerLeft,
+                      padding: const .symmetric(horizontal: 12, vertical: 12),
+                      shape: const RoundedRectangleBorder(),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const VerticalDivider(width: 0.5, color: AppColors.border),
+          Visibility(
+            visible: showSidebar,
+            child: const VerticalDivider(width: 0.5, color: AppColors.border),
+          ),
           Expanded(child: _buildDetail(projects, selected, l10n)),
         ],
       ),
