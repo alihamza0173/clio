@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-22
+
+### Added
+- **The projects sidebar can be hidden.** A button at the start of the session tab bar, or `Cmd+B` (`Ctrl+Shift+B` on Linux and Windows, leaving plain `Ctrl+B` to claude), toggles it, and the choice is remembered. It stays visible while no project is selected.
+- **The app follows Claude's `/theme`.** Picking a light theme used to print dark text on clio's fixed dark background. clio now reads the theme saved by the visible session's account, including custom themes and `auto`, and switches the sidebar, tabs, dialogs and terminals between light and dark. The switch happens once the choice is saved, not while previewing in the picker.
+- **Terminal zoom.** `Cmd` `+` / `-` / `0` (`Ctrl` on Linux and Windows) grows, shrinks or resets the terminal text, from 10 to 20, and the size is remembered.
+
+### Changed
+- **New look modelled on the Claude app:** warm neutral light and dark palettes with a terracotta accent, system sans for interface text, serif headings and a matching terminal palette.
+- **Smaller, more consistent type.** Interface text is 11–13px with 18px headings, and the terminal defaults to 12px with a line height of 1.0, close to VS Code.
+- `AppColors` is now a `ThemeExtension` read through `context.colors`.
+- Widgets import `material_ui` / `cupertino_ui`; the minimum Dart SDK is now 3.14 and release builds use Flutter 3.50.2.
+
+### Fixed
+- **The bottom line of the terminal could be cut off.** The fit calculation counted the terminal's padding as usable space and laid out more rows than fit on screen.
+- The Windows release build installs `unzip` before setting up Flutter.
+
 ## [0.3.3] - 2026-12-11
 
 ### Added
