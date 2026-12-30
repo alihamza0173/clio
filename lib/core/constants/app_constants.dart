@@ -5,6 +5,7 @@ abstract final class AppConstants {
   static const String sessionsStorageKeyPrefix = 'clio.sessions.';
   static const String selectedProjectStorageKey = 'clio.selected_project';
   static const String activeSessionStorageKeyPrefix = 'clio.active_session.';
+  static const String sessionHistoryStorageKeyPrefix = 'clio.session_history.';
 
   static const String sidebarVisibleStorageKey = 'clio.sidebar_visible';
 
@@ -20,4 +21,7 @@ abstract final class AppConstants {
 
   static String activeSessionStorageKey(String projectId) =>
       '$activeSessionStorageKeyPrefix$projectId';
+
+  static String sessionHistoryStorageKey(String projectId) =>
+      '$sessionHistoryStorageKeyPrefix$projectId';
 }

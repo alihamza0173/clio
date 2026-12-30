@@ -45,23 +45,33 @@ class SessionTabBar extends ConsumerWidget {
             onPressed: () => ref.read(sidebarVisibleProvider.notifier).toggle(),
           ),
           Expanded(
-            child: SingleChildScrollView(
+            child: ReorderableListView.builder(
               scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: .stretch,
-                children: [
-                  for (final session in sessions)
-                    _SessionTab(
-                      session: session,
-                      active: session.id == effectiveId,
-                      visible: visible,
-                      onSelect: () => ref
-                          .read(activeSessionIdProvider(projectId).notifier)
-                          .select(session.id),
-                      onClose: () => _close(ref, session.id),
-                    ),
-                ],
-              ),
+              buildDefaultDragHandles: false,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(100000),
+              proxyDecorator: (child, _, _) =>
+                  Material(color: context.colors.background, child: child),
+              onReorderStart: (index) => ref
+                  .read(activeSessionIdProvider(projectId).notifier)
+                  .select(sessions[index].id),
+              onReorderItem: (oldIndex, newIndex) => ref
+                  .read(sessionsProvider(projectId).notifier)
+                  .reorder(oldIndex, newIndex),
+              itemCount: sessions.length,
+              itemBuilder: (context, index) {
+                final session = sessions[index];
+                return _SessionTab(
+                  key: ValueKey(session.id),
+                  index: index,
+                  session: session,
+                  active: session.id == effectiveId,
+                  visible: visible,
+                  onSelect: () => ref
+                      .read(activeSessionIdProvider(projectId).notifier)
+                      .select(session.id),
+                  onClose: () => _close(ref, session.id),
+                );
+              },
             ),
           ),
           NewSessionButton(projectId: projectId),
@@ -86,9 +96,10 @@ class SessionTabBar extends ConsumerWidget {
   /// await once the tab bar has rebuilt without this tab.
   Future<void> _close(WidgetRef ref, String sessionId) async {
     final container = ProviderScope.containerOf(ref.context, listen: false);
-    if (container.read(activeSessionIdProvider(projectId)) == sessionId) {
-      container.read(activeSessionIdProvider(projectId).notifier).select(null);
-    }
+    final sessions = container.read(sessionsProvider(projectId)).value;
+    container
+        .read(activeSessionIdProvider(projectId).notifier)
+        .close(sessionId, sessions ?? const []);
     await container
         .read(sessionsProvider(projectId).notifier)
         .remove(sessionId);
@@ -99,6 +110,8 @@ class SessionTabBar extends ConsumerWidget {
 
 class _SessionTab extends ConsumerStatefulWidget {
   const _SessionTab({
+    super.key,
+    required this.index,
     required this.session,
     required this.active,
     required this.visible,
@@ -106,6 +119,7 @@ class _SessionTab extends ConsumerStatefulWidget {
     required this.onClose,
   });
 
+  final int index;
   final Session session;
   final bool active;
   final bool visible;
@@ -165,31 +179,44 @@ class _SessionTabState extends ConsumerState<_SessionTab> {
         child: Stack(
           alignment: .center,
           children: [
-            Padding(
-              padding: const .symmetric(horizontal: 14),
-              child: Row(
-                children: [
-                  SizedBox.square(dimension: 12, child: _indicator(status)),
-                  const SizedBox(width: 6),
-                  Text(
-                    session.title,
-                    style: AppTypography.tab.copyWith(
-                      color: active
-                          ? context.colors.textPrimary
-                          : context.colors.textSecondary,
+            Row(
+              mainAxisSize: .min,
+              children: [
+                ReorderableDragStartListener(
+                  index: widget.index,
+                  child: Container(
+                    color: Colors.transparent,
+                    padding: const .directional(start: 14, end: 8),
+                    alignment: .center,
+                    child: Row(
+                      children: [
+                        SizedBox.square(
+                          dimension: 12,
+                          child: _indicator(status),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          session.title,
+                          style: AppTypography.tab.copyWith(
+                            color: active
+                                ? context.colors.textPrimary
+                                : context.colors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: widget.onClose,
-                    child: Icon(
-                      Icons.close,
-                      size: 12,
-                      color: context.colors.textSecondary,
-                    ),
+                ),
+                GestureDetector(
+                  onTap: widget.onClose,
+                  child: Icon(
+                    Icons.close,
+                    size: 12,
+                    color: context.colors.textSecondary,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 14),
+              ],
             ),
             Positioned(
               left: 0,

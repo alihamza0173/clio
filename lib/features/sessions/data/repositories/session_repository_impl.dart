@@ -88,6 +88,20 @@ class SessionRepositoryImpl implements SessionRepository {
   }
 
   @override
+  Future<void> reorderSessions({
+    required String projectId,
+    required List<String> orderedIds,
+  }) async {
+    final sessions = await _local.readSessions(projectId);
+    final byId = {for (final s in sessions) s.id: s};
+    final updated = [
+      for (final id in orderedIds) ?byId.remove(id),
+      ...byId.values,
+    ];
+    await _local.writeSessions(projectId, updated);
+  }
+
+  @override
   Future<void> removeSession({
     required String projectId,
     required String sessionId,

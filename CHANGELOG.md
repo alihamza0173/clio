@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.5.0] - 2026-12-30
 
+### Added
+- **Session tabs can be dragged into any order**, and the order is remembered.
+
+### Changed
+- **Closing the active tab returns to the session you had open before it**, instead of jumping to the first tab.
+
 ### Fixed
 - **Claude's input box could be missing when a chat was first opened**, until the sidebar was toggled or fullscreen exited. The terminal opened before its font had loaded, measured rows with the shorter fallback font and laid out more rows than fit, clipping the bottom ones. It now opens only once the font load has finished.
 

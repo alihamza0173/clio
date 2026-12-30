@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -13,6 +15,7 @@ import '../../domain/usecases/get_sessions.dart';
 import '../../domain/usecases/mark_session_started.dart';
 import '../../domain/usecases/remove_session.dart';
 import '../../domain/usecases/rename_session.dart';
+import '../../domain/usecases/reorder_sessions.dart';
 import '../../domain/usecases/update_resume_id.dart';
 import '../../../projects/presentation/providers/projects_notifier.dart';
 
@@ -158,6 +161,19 @@ class SessionsNotifier extends _$SessionsNotifier {
     if (changed) state = AsyncData(next);
   }
 
+  /// [newIndex] is the position after the dragged session has been taken out.
+  Future<void> reorder(int oldIndex, int newIndex) async {
+    final current = state.value;
+    if (current == null || oldIndex == newIndex) return;
+    final next = [...current];
+    next.insert(newIndex, next.removeAt(oldIndex));
+    state = AsyncData(next);
+    await ReorderSessions(ref.read(sessionRepositoryProvider))(
+      projectId: projectId,
+      orderedIds: [for (final s in next) s.id],
+    );
+  }
+
   Future<void> remove(String sessionId) async {
     final repo = ref.read(sessionRepositoryProvider);
     await RemoveSession(repo)(projectId: projectId, sessionId: sessionId);
@@ -181,6 +197,44 @@ class ActiveSessionId extends _$ActiveSessionId {
       store.remove(key);
     } else {
       store.setString(key, id);
+      _writeHistory([id, ..._readHistory().where((e) => e != id)]);
     }
+  }
+
+  /// Must run while [sessions] still contains [sessionId]. When the closed tab
+  /// is the one on screen, the most recently opened survivor takes over.
+  void close(String sessionId, List<Session> sessions) {
+    final history = _readHistory()..remove(sessionId);
+    _writeHistory(history);
+
+    final ids = [for (final s in sessions) s.id];
+    final index = ids.indexOf(sessionId);
+    if (index < 0) return;
+    final shown = ids.contains(state) ? state : ids.first;
+    if (shown != sessionId) return;
+
+    ids.removeAt(index);
+    if (ids.isEmpty) return select(null);
+    for (final id in history) {
+      if (ids.contains(id)) return select(id);
+    }
+    select(ids[index > 0 ? index - 1 : 0]);
+  }
+
+  List<String> _readHistory() {
+    final raw = ref
+        .read(storageServiceProvider)
+        .getString(AppConstants.sessionHistoryStorageKey(projectId));
+    if (raw == null || raw.isEmpty) return [];
+    return (jsonDecode(raw) as List<dynamic>).cast<String>().toList();
+  }
+
+  void _writeHistory(List<String> ids) {
+    ref
+        .read(storageServiceProvider)
+        .setString(
+          AppConstants.sessionHistoryStorageKey(projectId),
+          jsonEncode(ids),
+        );
   }
 }

@@ -136,4 +136,83 @@ void main() {
 
     expect(container.read(activeSessionIdProvider('p1')), sessions.last.id);
   });
+
+  testWidgets('closing the active tab returns to the last opened one', (
+    tester,
+  ) async {
+    final container = await _container();
+    addTearDown(container.dispose);
+    final sessions = await _seed(container, 3);
+    final active = container.read(activeSessionIdProvider('p1').notifier);
+    active.select(sessions[0].id);
+    active.select(sessions[2].id);
+    active.select(sessions[1].id);
+
+    await tester.pumpWidget(
+      _host(container, const SessionTabBar(projectId: 'p1')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(_closeButtonAt(1));
+    await tester.pumpAndSettle();
+
+    expect(container.read(activeSessionIdProvider('p1')), sessions[2].id);
+  });
+
+  testWidgets('without history, closing selects the neighbouring tab', (
+    tester,
+  ) async {
+    final container = await _container();
+    addTearDown(container.dispose);
+    final sessions = await _seed(container, 3);
+    container
+        .read(activeSessionIdProvider('p1').notifier)
+        .select(sessions[2].id);
+
+    await tester.pumpWidget(
+      _host(container, const SessionTabBar(projectId: 'p1')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(_closeButtonAt(2));
+    await tester.pumpAndSettle();
+
+    expect(container.read(activeSessionIdProvider('p1')), sessions[1].id);
+  });
+
+  testWidgets('dragging the last tab to the front persists the new order', (
+    tester,
+  ) async {
+    final container = await _container();
+    addTearDown(container.dispose);
+    final sessions = await _seed(container, 3);
+
+    await tester.pumpWidget(
+      _host(container, const SessionTabBar(projectId: 'p1')),
+    );
+    await tester.pumpAndSettle();
+
+    final from = tester.getCenter(find.text('tab3'));
+    final to = tester.getTopLeft(find.text('tab1'));
+    final gesture = await tester.startGesture(from);
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveTo(
+        Offset.lerp(from, Offset(to.dx - 20, from.dy), i / 10)!,
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final expected = [sessions[2].id, sessions[0].id, sessions[1].id];
+    expect(
+      container.read(sessionsProvider('p1')).value!.map((s) => s.id),
+      expected,
+    );
+    container.invalidate(sessionsProvider('p1'));
+    final reloaded = await container.read(sessionsProvider('p1').future);
+    expect(reloaded.map((s) => s.id), expected);
+    expect(container.read(activeSessionIdProvider('p1')), sessions[2].id);
+  });
 }

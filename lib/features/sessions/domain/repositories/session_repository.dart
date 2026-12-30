@@ -23,6 +23,10 @@ abstract interface class SessionRepository {
     required String sessionId,
     required String resumeId,
   });
+  Future<void> reorderSessions({
+    required String projectId,
+    required List<String> orderedIds,
+  });
   Future<void> removeSession({
     required String projectId,
     required String sessionId,

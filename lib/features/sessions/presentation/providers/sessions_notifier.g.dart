@@ -97,7 +97,7 @@ final class SessionsNotifierProvider
   }
 }
 
-String _$sessionsNotifierHash() => r'07982a71597b54586bddc518f28777cea02e56b9';
+String _$sessionsNotifierHash() => r'adedc97588f4f0454e214522848ebc4761ac4474';
 
 final class SessionsNotifierFamily extends $Family
     with
@@ -194,7 +194,7 @@ final class ActiveSessionIdProvider
   }
 }
 
-String _$activeSessionIdHash() => r'3e5bc160ab5eb0aa00e5a1c7fded2dbc3a170e9b';
+String _$activeSessionIdHash() => r'45dc3cd9df459559dbd8a22c1b1c5684fdef2d13';
 
 final class ActiveSessionIdFamily extends $Family
     with
