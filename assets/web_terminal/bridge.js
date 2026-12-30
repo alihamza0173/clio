@@ -93,21 +93,6 @@
     term.unicode.activeVersion = '11';
   } catch (e) { }
 
-  term.open(document.getElementById('terminal'));
-
-  // Flutter owns the real keyboard focus, so the textarea is always OS-blurred
-  // and xterm would render the inactive (hollow, non-blinking) cursor. Re-assert
-  // a synthetic focus so xterm renders the active, blinking block cursor.
-  var ta = term.textarea;
-  if (ta) {
-    ta.addEventListener('blur', function () {
-      requestAnimationFrame(function () {
-        ta.dispatchEvent(new FocusEvent('focus'));
-      });
-    });
-    ta.dispatchEvent(new FocusEvent('focus'));
-  }
-
   try {
     term.loadAddon(new WebLinksAddon.WebLinksAddon(linkHandler.activate));
   } catch (e) { }
@@ -246,9 +231,27 @@
     if (!sentReady) tryReady();
     else scheduleFit();
   });
-  ro.observe(document.getElementById('terminal'));
 
+  // xterm measures the cell size on open() and does not re-measure when a web
+  // font arrives, so opening early sizes the grid with the fallback font and
+  // its bottom rows are clipped once the real one is applied.
   function start() {
+    term.open(document.getElementById('terminal'));
+
+    // Flutter owns the real keyboard focus, so the textarea is always OS-blurred
+    // and xterm would render the inactive (hollow, non-blinking) cursor. Re-assert
+    // a synthetic focus so xterm renders the active, blinking block cursor.
+    var ta = term.textarea;
+    if (ta) {
+      ta.addEventListener('blur', function () {
+        requestAnimationFrame(function () {
+          ta.dispatchEvent(new FocusEvent('focus'));
+        });
+      });
+      ta.dispatchEvent(new FocusEvent('focus'));
+    }
+
+    ro.observe(document.getElementById('terminal'));
     tryReady();
   }
   if (document.fonts && document.fonts.load) {
@@ -259,5 +262,4 @@
   } else {
     start();
   }
-  requestAnimationFrame(tryReady);
 })();
